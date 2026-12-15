@@ -11,17 +11,4 @@ jobs:
         run: pip install msal
 
       - name: Start Device Login
-        run: |
-          python3 -c '
-          import msal, json
-          # Uses rclone public OneDrive client ID
-          client_id = "b15665d9-eda6-4092-8539-0eec376afd59"
-          app = msal.PublicClientApplication(client_id, authority="https://microsoftonline.com")
-          flow = app.initiate_device_flow(scopes=["Files.ReadWrite", "offline_access"])
-          print("\n==========================================")
-          print("GO TO:", flow["verification_uri"])
-          print("ENTER CODE:", flow["user_code"])
-          print("==========================================\n", flush=True)
-          result = app.acquire_token_by_device_flow(flow)
-          print("COPY THIS REFRESH TOKEN:\n" + result.get("refresh_token", str(result)))
-          '
+        run: python3 -c 'import msal; app = msal.PublicClientApplication("b15665d9-eda6-4092-8539-0eec376afd59", authority="https://microsoftonline.com"); flow = app.initiate_device_flow(scopes=["Files.ReadWrite", "offline_access"]); print("\nGO TO:", flow.get("verification_uri"), "\nENTER CODE:", flow.get("user_code"), "\n", flush=True); res = app.acquire_token_by_device_flow(flow); print("REFRESH TOKEN:\n" + res.get("refresh_token", str(res)))'
