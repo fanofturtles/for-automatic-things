@@ -11,10 +11,12 @@ jobs:
   process:
     runs-on: ubuntu-latest
     steps:
-      - name: Install yt-dlp, ffmpeg, and rclone
+      - name: Install yt-dlp, deno, ffmpeg, and rclone
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg rclone
-          pip install --break-system-packages -U yt-dlp
+          sudo apt-get update && sudo apt-get install -y ffmpeg rclone unzip
+          curl -fsSL https://deno.land | sh
+          echo "$HOME/.deno/bin" >> $GITHUB_PATH
+          pip install --break-system-packages -U "yt-dlp[default]"
 
       - name: Download video and upload to OneDrive
         env:
@@ -24,5 +26,10 @@ jobs:
           ONEDRIVE_FOLDER: ${{ secrets.ONEDRIVE_FOLDER }}
         run: |
           mkdir -p /tmp/vid
-          yt-dlp -f "bv*+ba/b" --merge-output-format mp4 -o "/tmp/vid/%(title)s.%(ext)s" "${{ github.event.inputs.url }}"
+          yt-dlp \
+            --extractor-args "youtube:player_client=android_vr,tv" \
+            -f "bv*+ba/b" \
+            --merge-output-format mp4 \
+            -o "/tmp/vid/%(title)s.%(ext)s" \
+            "${{ github.event.inputs.url }}"
           rclone copy /tmp/vid/ "onedrive:${ONEDRIVE_FOLDER:-Downloads}" -v
