@@ -13,7 +13,7 @@ jobs:
       - name: Start Device Login
         run: |
           python3 -c 'import msal
-          app = msal.PublicClientApplication("b15665d9-eda6-4092-8539-0eec376afd59", authority="https://login.microsoftonline.com/common")
+          app = msal.PublicClientApplication("14d82eec-204b-4c2f-b7e8-296a70dab67e", authority="https://login.microsoftonline.com/common")
           flow = app.initiate_device_flow(scopes=["Files.ReadWrite"])
           print("\nGO TO:", flow.get("verification_uri"), "\nENTER CODE:", flow.get("user_code"), "\n", flush=True)
           res = app.acquire_token_by_device_flow(flow)
