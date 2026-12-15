@@ -20,7 +20,7 @@ class VideoRequest(BaseModel):
     url: str
 
 def get_access_token():
-    authority = "https://" + "https://microsoftonline.com" + TENANT_ID
+    authority = "https://microsoftonline.com" + TENANT_ID
     app_msal = msal.ConfidentialClientApplication(
         CLIENT_ID, authority=authority, client_credential=CLIENT_SECRET
     )
@@ -36,7 +36,7 @@ def upload_to_onedrive(file_path: str, filename: str):
     headers = {"Authorization": f"Bearer {token}"}
     
     # Create an upload session (supports large video files up to 250GB)
-    graph_base = "https://" + "https://microsoft.com"
+    graph_base = "https://microsoft.com"
     session_url = f"{graph_base}/me/drive/root:/{ONEDRIVE_FOLDER}/{filename}:/createUploadSession"
     session_res = requests.post(session_url, headers=headers)
     session_res.raise_for_status()
