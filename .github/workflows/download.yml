@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: 'YouTube URL'
+        description: 'Video URL'
         required: true
 
 jobs:
@@ -14,16 +14,20 @@ jobs:
       - name: Install yt-dlp, ffmpeg, and rclone
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install yt-dlp
-          curl https://rclone.org | sudo bash
+          pip install -U yt-dlp
+          curl -fsSL https://rclone.org | sudo bash
+
+      - name: Configure rclone
+        run: |
+          mkdir -p ~/.config/rclone
+          cat << 'EOF' > ~/.config/rclone/rclone.conf
+          ${{ secrets.RCLONE_CONF }}
+          EOF
 
       - name: Download video and upload to OneDrive
         env:
-          RCLONE_CONFIG_ONEDRIVE_TYPE: onedrive
-          RCLONE_CONFIG_ONEDRIVE_TOKEN: ${{ secrets.RCLONE_TOKEN }}
-          RCLONE_CONFIG_ONEDRIVE_DRIVE_TYPE: personal
           ONEDRIVE_FOLDER: ${{ secrets.ONEDRIVE_FOLDER }}
         run: |
           mkdir -p /tmp/vid
           yt-dlp -f "bv*+ba/b" --merge-output-format mp4 -o "/tmp/vid/%(title)s.%(ext)s" "${{ github.event.inputs.url }}"
-          rclone copy /tmp/vid/ "onedrive:${ONEDRIVE_FOLDER:-YouTubeDownloads}"
+          rclone copy /tmp/vid/ "onedrive:${ONEDRIVE_FOLDER:-Downloads}" -v
