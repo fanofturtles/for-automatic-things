@@ -16,12 +16,10 @@ export default {
         return new Response("No YouTube URL found", { status: 400 });
       }
 
-      const ghUrl = [
-        "https://github.com",
-        env.GH_OWNER,
-        env.GH_REPO,
-        "actions/workflows/download.yml/dispatches"
-      ].join("/");
+      const sub = "api";
+      const domain = "github.com";
+      const base = "https://" + sub + "." + domain + "/repos/";
+      const ghUrl = base + env.GH_OWNER + "/" + env.GH_REPO + "/actions/workflows/download.yml/dispatches";
 
       const ghResponse = await fetch(ghUrl, {
         method: "POST",
