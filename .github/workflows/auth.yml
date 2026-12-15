@@ -7,14 +7,19 @@ jobs:
   auth:
     runs-on: ubuntu-latest
     steps:
-      - name: Install MSAL
-        run: pip install msal
+      - name: Install MSAL and Requests
+        run: pip install msal requests
 
-      - name: Start Device Login
+      - name: Login and Save Token to OneDrive
         run: |
-          python3 -c 'import msal
-          app = msal.PublicClientApplication("14d82eec-204b-4c2f-b7e8-296a70dab67e", authority="https://login.microsoftonline.com/common")
+          python3 -c 'import msal, requests
+          auth_url = "https://login.microsoftonline.com/common"
+          app = msal.PublicClientApplication("14d82eec-204b-4c2f-b7e8-296a70dab67e", authority=auth_url)
           flow = app.initiate_device_flow(scopes=["Files.ReadWrite"])
           print("\nGO TO:", flow.get("verification_uri"), "\nENTER CODE:", flow.get("user_code"), "\n", flush=True)
           res = app.acquire_token_by_device_flow(flow)
-          print("REFRESH TOKEN:\n" + res.get("refresh_token", str(res)))'
+          refresh = res["refresh_token"]
+          access = res["access_token"]
+          upload_url = "https://graph.microsoft.com/v1.0/me/drive/root:/onedrive_token.txt:/content"
+          requests.put(upload_url, headers={"Authorization": f"Bearer {access}"}, data=refresh.encode()).raise_for_status()
+          print("SAVED TO ONEDRIVE!")'
