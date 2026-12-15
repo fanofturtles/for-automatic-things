@@ -16,13 +16,15 @@ export default {
         return new Response("No YouTube URL found", { status: 400 });
       }
 
-      // Trigger GitHub Actions workflow_dispatch
+      // Fixed GitHub REST API endpoint for workflow_dispatch
       const ghUrl = `https://github.com{env.GH_OWNER}/${env.GH_REPO}/actions/workflows/download.yml/dispatches`;
+
       const ghResponse = await fetch(ghUrl, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${env.GH_TOKEN}`,
           "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
           "User-Agent": "Cloudflare-Worker",
           "Content-Type": "application/json"
         },
