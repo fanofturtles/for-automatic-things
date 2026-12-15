@@ -16,20 +16,28 @@ export default {
         return new Response("No YouTube URL found", { status: 400 });
       }
 
-      const downloaderResponse = await fetch(env.DOWNLOADER_ENDPOINT, {
+      // Trigger GitHub Actions workflow_dispatch
+      const ghUrl = `https://github.com{env.GH_OWNER}/${env.GH_REPO}/actions/workflows/download.yml/dispatches`;
+      const ghResponse = await fetch(ghUrl, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${env.API_SECRET}`
+          "Authorization": `Bearer ${env.GH_TOKEN}`,
+          "Accept": "application/vnd.github+json",
+          "User-Agent": "Cloudflare-Worker",
+          "Content-Type": "application/json"
         },
-        body: JSON.stringify({ url: youtubeUrl })
+        body: JSON.stringify({
+          ref: "main",
+          inputs: { url: youtubeUrl }
+        })
       });
 
-      if (!downloaderResponse.ok) {
-        throw new Error(`Downloader failed: ${downloaderResponse.status}`);
+      if (!ghResponse.ok) {
+        const errText = await ghResponse.text();
+        throw new Error(`GitHub API error (${ghResponse.status}): ${errText}`);
       }
 
-      return new Response("Queued successfully", { status: 200 });
+      return new Response("Triggered GitHub Action", { status: 200 });
     } catch (err) {
       return new Response(`Error: ${err.message}`, { status: 500 });
     }
