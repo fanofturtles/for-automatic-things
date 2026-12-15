@@ -14,7 +14,7 @@ jobs:
       - name: Install yt-dlp, ffmpeg, and rclone
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg rclone
-          pip install -U yt-dlp
+          pip install --break-system-packages -U yt-dlp
 
       - name: Download video and upload to OneDrive
         env:
