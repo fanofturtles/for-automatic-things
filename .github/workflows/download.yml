@@ -11,11 +11,9 @@ jobs:
   process:
     runs-on: ubuntu-latest
     steps:
-      - name: Install yt-dlp, deno, ffmpeg, and rclone
+      - name: Install yt-dlp, nodejs, ffmpeg, and rclone
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg rclone unzip
-          curl -fsSL https://deno.land | sh
-          echo "$HOME/.deno/bin" >> $GITHUB_PATH
+          sudo apt-get update && sudo apt-get install -y ffmpeg rclone nodejs
           pip install --break-system-packages -U "yt-dlp[default]"
 
       - name: Download video and upload to OneDrive
@@ -27,6 +25,7 @@ jobs:
         run: |
           mkdir -p /tmp/vid
           yt-dlp \
+            --js-runtimes node \
             --extractor-args "youtube:player_client=android_vr,tv" \
             -f "bv*+ba/b" \
             --merge-output-format mp4 \
