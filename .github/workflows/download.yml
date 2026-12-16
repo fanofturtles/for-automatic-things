@@ -17,11 +17,14 @@ jobs:
             -p 127.0.0.1:4416:4416 \
             brainicism/bgutil-ytdlp-pot-provider:latest
 
-      - name: Install yt-dlp, PO token plugin, deno, ffmpeg, and rclone
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Install yt-dlp, PO token plugin, ffmpeg, and rclone
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg rclone
-          curl -fsSL https://deno.land | sh
-          echo "$HOME/.deno/bin" >> $GITHUB_PATH
           pip install --break-system-packages -U "yt-dlp[default]" bgutil-ytdlp-pot-provider
 
       - name: Download video and upload to OneDrive
