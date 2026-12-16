@@ -11,10 +11,19 @@ jobs:
   process:
     runs-on: ubuntu-latest
     steps:
-      - name: Install yt-dlp, nodejs, ffmpeg, and rclone
+      - name: Start PO Token Provider container
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg rclone nodejs
-          pip install --break-system-packages -U "yt-dlp[default]"
+          docker run --name bgutil-provider -d --init \
+            -p 127.0.0.1:4416:4416 \
+            brainicism/bgutil-ytdlp-pot-provider:latest
+
+      - name: Install yt-dlp, PO token plugin, deno, ffmpeg, and rclone
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg rclone
+          curl -fsSL https://deno.land | sh
+          echo "$HOME/.deno/bin" >> $GITHUB_PATH
+          pip install --break-system-packages -U "yt-dlp[default]" bgutil-ytdlp-pot-provider
+
       - name: Download video and upload to OneDrive
         env:
           RCLONE_CONFIG_ONEDRIVE_TYPE: onedrive
@@ -22,13 +31,10 @@ jobs:
           RCLONE_CONFIG_ONEDRIVE_DRIVE_ID: ${{ secrets.RCLONE_DRIVE_ID }}
           RCLONE_CONFIG_ONEDRIVE_DRIVE_TYPE: personal
           ONEDRIVE_FOLDER: ${{ secrets.ONEDRIVE_FOLDER }}
-          YT_COOKIES: ${{ secrets.YT_COOKIES }}
         run: |
           mkdir -p /tmp/vid
-          printf "%s" "$YT_COOKIES" | tr -d '\r' > /tmp/cookies.txt
           yt-dlp \
-            --cookies /tmp/cookies.txt \
-            --js-runtimes node \
+            --extractor-args "youtube:player_client=mweb" \
             -f "bv*+ba/b" \
             --merge-output-format mp4 \
             -o "/tmp/vid/%(title)s.%(ext)s" \
