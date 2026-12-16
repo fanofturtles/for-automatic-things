@@ -1,0 +1,24 @@
+name: Delete Old OneDrive Files
+
+on:
+  schedule:
+    # Runs every day at 00:00 UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install rclone
+        run: sudo -v ; curl https://rclone.org | sudo bash
+
+      - name: Delete files older than 2 days
+        env:
+          RCLONE_CONFIG_ONEDRIVE_TYPE: onedrive
+          RCLONE_CONFIG_ONEDRIVE_TOKEN: ${{ secrets.RCLONE_TOKEN }}
+          RCLONE_CONFIG_ONEDRIVE_DRIVE_ID: ${{ secrets.RCLONE_DRIVE_ID }}
+          RCLONE_CONFIG_ONEDRIVE_DRIVE_TYPE: personal
+          TARGET_FOLDER: ${{ secrets.ONEDRIVE_FOLDER }}
+        run: |
+          rclone delete "onedrive:${TARGET_FOLDER}" --min-age 2d --rmdirs -v --dry-run
