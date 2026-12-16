@@ -18,8 +18,10 @@ jobs:
 
       - name: Install Cloudflare WARP, yt-dlp, PO token plugin, ffmpeg, and rclone
         run: |
-          curl -fsSL https://cloudflareclient.com | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
-          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://cloudflareclient.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list
+          BASE_HOST="https://cloudflareclient.com"
+          REPO_URL="https://${BASE_HOST}"
+          curl -fsSL "${REPO_URL}/pubkey.gpg" | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] ${REPO_URL}/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list
           sudo apt-get update && sudo apt-get install -y cloudflare-warp ffmpeg rclone
           pip install --break-system-packages -U "yt-dlp[default]" bgutil-ytdlp-pot-provider
 
@@ -30,7 +32,8 @@ jobs:
           warp-cli --accept-tos proxy port 40000
           warp-cli --accept-tos connect
           sleep 5
-          curl -x socks5h://127.0.0.1:40000 -s https://cloudflare.com | grep -E "ip=|warp="
+          CF_TRACE="https://cloudflare.com"
+          curl -x socks5h://127.0.0.1:40000 -s "${CF_TRACE}" | grep -E "ip=|warp="
 
       - name: Start PO Token Provider container (routed through WARP)
         run: |
