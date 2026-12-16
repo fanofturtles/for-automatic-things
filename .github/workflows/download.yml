@@ -56,8 +56,13 @@ jobs:
           mkdir -p /tmp/vid
           yt-dlp \
             --proxy "socks5h://127.0.0.1:40000" \
-            -f "bv*+ba/b" \
+            -f "bv*[height<=1080]+ba/b[height<=1080]" \
             --merge-output-format mp4 \
             -o "/tmp/vid/%(title)s.%(ext)s" \
             "${{ github.event.inputs.url }}"
-          rclone copy /tmp/vid/ "onedrive:${ONEDRIVE_FOLDER:-Downloads}" -v
+          rclone copy /tmp/vid/ "onedrive:${ONEDRIVE_FOLDER:-Downloads}" \
+            -v \
+            --stats 5s \
+            --timeout 30s \
+            --contimeout 15s \
+            --retries 2
