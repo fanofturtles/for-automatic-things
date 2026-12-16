@@ -56,7 +56,7 @@ jobs:
           mkdir -p /tmp/vid
           yt-dlp \
             --proxy "socks5h://127.0.0.1:40000" \
-            -f "bv*[height<=1080]+ba/b[height<=1080]" \
+            -f "bv*[height<=720]+ba/b[height<=720]" \
             --merge-output-format mp4 \
             -o "/tmp/vid/%(title)s.%(ext)s" \
             "${{ github.event.inputs.url }}"
