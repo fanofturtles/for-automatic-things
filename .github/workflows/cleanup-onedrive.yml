@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Install rclone
-        run: sudo -v ; curl https://rclone.org | sudo bash
+        run: sudo apt-get update && sudo apt-get install -y rclone
 
       - name: Delete files older than 2 days
         env:
